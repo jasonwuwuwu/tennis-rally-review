@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>网球复盘 · {{HEADING}}</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#06121b;--panel:#0d202d;--edge:#243a49;--f:#f3f8f8;--soft:#aec5d2;--muted:#8da8b7;--lime:#d3ff51;--cyan:#70e4ff;--orange:#ffa85b;--c:var(--lime);--risk:#ffa183;--gap:clamp(9px,1.4vh,16px);--pad:clamp(11px,1.08vw,20px);--head:clamp(56px,8.1vh,86px);--coach:clamp(88px,11.6vh,121px);--bar:clamp(74px,9.7vh,99px);--scene:min(46.4vw,840px,max(419px,calc(100svh - var(--head) - var(--coach) - var(--bar) - var(--gap)*4 - 4px)));--rad:clamp(12px,1.1vw,19px);--tiny:clamp(12px,.86vw,15px);--mid:clamp(13px,.98vw,17px)}
@@ -322,7 +322,8 @@ body:not(.quiet) header{display:grid;grid-template-columns:auto 1fr auto;height:
 <div class="switches">
 <label><input type="checkbox" id="trace" checked>轨迹</label><label class="racketSwitch"><input type="checkbox" id="headTrack" checked>拍头</label><label><input type="checkbox" id="pose" checked>骨架</label><label><input type="checkbox" id="sound">原声</label>
 </div>
-<div class="actions"><button id="uploadAnother" hidden title="选择另一段视频">换视频</button>
+<div class="actions"><button id="uploadAnother" hidden title="选择另一段视频" aria-label="换视频"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-4-4M20 17H5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>换视频</span></button>
+<a id="movieLink" hidden download="精简版.mp4" aria-label="下载精简版视频 MP4" title="下载精简版视频 MP4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>下载精简版</span><b>MP4</b></a>
 <button id="filmToggle" title="空格或点画面暂停、继续" aria-label="暂停"></button>
 <button id="maxFilm" title="全屏观看" aria-label="全屏观看"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <button id="series" aria-pressed="false" title="从第 01 拍开始，依次慢放并在触球和落地时短暂停留"><svg viewBox="0 0 24 24"><path d="M3 4v16l10-8zm10 0v16l9-8z"/></svg><span>连看</span></button>
@@ -410,6 +411,8 @@ body:not(.quiet) header{display:grid;grid-template-columns:auto 1fr auto;height:
 <input type="file" id="relink" hidden accept="video/*">
 <script type="application/json" id="session">{{PAYLOAD}}</script>
 <!--VIDEO-->
+<!--FILM_DOWNLOAD-->
+<div id="movieNotice" role="status" hidden></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),S=JSON.parse($("session").textContent);

@@ -43,4 +43,41 @@ body.simple #broadcast{width:100%;height:auto;display:block;cursor:pointer;outli
  body.simple header .identity h1{font-size:0;display:none}
  body.simple header .viewMode button{height:25px}
 }
+#movieLink{display:inline-flex;gap:6px;align-items:center;justify-content:center;height:clamp(32px,4.6vh,44px);font-size:13px;font-weight:650;padding:0 11px;background:#1a3740;color:#dcff86;border:1px solid #425c53;border-radius:8px;text-decoration:none;cursor:pointer}
+#movieLink:hover{background:#28504c;color:#f2ffc9}
+#movieLink:focus-visible{outline:2px solid #ffc282;outline-offset:2px}
+#movieLink svg{height:15px;width:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#movieLink b{font-size:11px;font-weight:700}
+#movieLink.waiting{color:#aec5d2;border-color:#2c4858;background:#112833;cursor:progress}
+#movieLink.waiting svg,#uploadAnother svg{display:none}
+#movieLink.waiting:before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #425e6a;border-top-color:currentColor;animation:movieSpin 1s linear infinite}
+@keyframes movieSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#movieLink.waiting:before{animation:none}}
+#movieNotice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:21;max-width:90%;background:#102b3a;color:#f2f8fa;border:1px solid #466472;border-radius:9px;padding:9px 16px;font-size:14px;box-shadow:0 4px 18px #0005}
+body.simple #movieLink{height:30px;margin-right:3px}
+@media(max-width:1190px){body:not(.simple) #movieLink span{display:none}body:not(.simple) #movieLink{gap:4px;padding:0 8px}}
+@media(min-width:766px) and (max-width:1000px){
+ body:not(.simple) header .identity h1{display:none}
+ body:not(.simple) .actions{gap:4px}body:not(.simple) .actions button{padding-inline:6px}
+}
+@media(max-width:760px),(max-height:460px){
+ #movieLink span{display:none}body #movieLink{height:29px;gap:3px;padding:0 6px}
+}
+@media(max-width:470px),(min-width:766px) and (max-width:860px){
+ header #uploadAnother svg{display:inline-block}header #uploadAnother span{display:none}
+ body:not(.simple) #series svg{display:none}
+}
+@media(max-width:415px){
+ body:not(.simple) header .identity{display:none}body:not(.simple) .actions{grid-column:3;gap:3px}
+ body:not(.simple) .viewMode{grid-column:1 / 3}
+ body:not(.simple) #series{font-size:11px;padding:0 4px}
+ body.simple .switches label{gap:2px}
+ header #movieLink{padding:0 4px}
+}
+@media(max-width:365px){
+ body:not(.simple) header .viewMode button{font-size:11px;padding:0 4px}
+ body:not(.simple) .actions #download{padding:0 3px}
+ body.simple .switches label{font-size:0;gap:0}
+ body.simple #movieLink{margin-right:0}
+}
 

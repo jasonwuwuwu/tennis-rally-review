@@ -172,7 +172,7 @@ class Scene:
     cv.line(target,(0,822),(round(1279*g),822),bgr(col),3)
     if self.dash:self.dash.paint(target,i,j,hold)
     return target
-def render(source,study,dst,summary=None):
+def render(source,study,dst,summary=None,progress=None):
  d=json.loads(Path(study).read_text('utf8'));S=Scene(d)
  v=cv.VideoCapture(str(source));F=v.get(5)
  if not v.isOpened() or abs(F-S.F)>.1:raise ValueError('Input video or FPS mismatch')
@@ -212,7 +212,12 @@ def render(source,study,dst,summary=None):
                 out=S.frame(f,i,rep,hold,end)
                 write(out,38 if hold else 1)
                 if hold:did=True
+                if progress and (ix%15==0 or ix==len(times)-1):
+                    portion=(ix+1)/len(times)
+                    nrep=len(d.get('replays',[]))
+                    progress(2+int((73 if nrep else 86)*portion if not rep else 73+13*(g-1+portion)/nrep))
             if rep and g==len(d['replays']):write(out,26 if S.dash else 38)
+        if progress:progress(89)
         if S.dash and S.dash.flights and d.get('perspective_replay'):
             from theatre import replay
             replay(S,v,write)
@@ -222,6 +227,7 @@ def render(source,study,dst,summary=None):
     finally:
         enc.stdin.close();v.release()
         if enc.wait():raise RuntimeError('Encoding failed')
+    if progress:progress(96)
     subprocess.run([ff,'-v','error','-y','-i',video,'-ss',str(start/F+first_pts(source)),'-t',str(N/30),'-i',str(source),'-map','0:v','-map','1:a:0?','-c:v','copy','-c:a','aac','-af',f'afade=t=out:st={max(0,N/30-.3)}:d=0.3,apad','-shortest','-movflags','+faststart',str(dst)],check=True)
 if __name__=='__main__':
  ap=argparse.ArgumentParser()

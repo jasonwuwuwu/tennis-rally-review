@@ -1,5 +1,8 @@
 """Local smoke tests. All test points are synthetic. No user footage is required."""
+import base64
 import csv
+import re
+from unittest.mock import patch
 import io
 import sys
 from pathlib import Path
@@ -12,6 +15,7 @@ import session
 import spin
 from broadcast import player_traces
 from rebuild import extract
+from downloads import attach_movie,download_name,ensure_movie
 from draft import names
 
 def tags():
@@ -29,6 +33,44 @@ class ReportTests(unittest.TestCase):
         q=session.frame_info(tags())
         self.assertEqual((q['shots'],q['film']['clips'],q['film']['compare']),([],[],None))
         self.assertEqual(q['template'],'rally-cinema-3')
+
+    def test_direct_download_is_separate_from_replay(self):
+        with tempfile.TemporaryDirectory() as folder:
+            src=Path(folder)/'src.mp4'
+            html=Path(folder)/'report.html'
+            movie=Path(folder)/'clip.mp4'
+            dest=Path(folder)/'original.mp4'
+            src.write_bytes(b'original');movie.write_bytes(b'movie'*180000)
+            session.report(html,study(),src)
+            self.assertTrue(attach_movie(html,movie,'球场"><script>test</script>.mp4'))
+            code=html.read_bytes()
+            self.assertIn(b'id="movieLink"',code)
+            self.assertNotIn(b'<script>test</script>',code)
+            parts=re.findall(rb'class="filmPart">([A-Za-z0-9+/=]+)</script>',code)
+            self.assertEqual(len(parts),2)
+            self.assertEqual(b''.join(map(base64.b64decode,parts)),movie.read_bytes())
+            self.assertTrue(extract(html,dest))
+            self.assertEqual(dest.read_bytes(),b'original')
+            with self.assertRaises(ValueError):attach_movie(html,movie)
+            self.assertEqual(html.read_bytes(),code)
+            self.assertNotRegex(download_name('bad\n:/"<title>'),r'[\n/:<>"]')
+
+    def test_large_movie_uses_sibling(self):
+        with tempfile.TemporaryDirectory() as folder:
+            html=Path(folder)/'report.html'
+            movie=Path(folder)/'clip.mp4'
+            movie.write_bytes(b'sample')
+            session.report(html,study(),movie,False)
+            with patch('downloads.LIMIT',1):self.assertFalse(attach_movie(html,movie))
+            self.assertIn('data-file="clip.mp4"',html.read_text('utf8'))
+            self.assertNotIn('class="filmPart">',html.read_text('utf8'))
+
+    def test_no_fake_download_when_no_shots(self):
+        with tempfile.TemporaryDirectory() as folder:
+            meta=Path(folder)/'复盘数据.json'
+            meta.write_text('{"shots":[]}',encoding='utf8')
+            with self.assertRaises(ValueError):ensure_movie(Path(folder)/'report.html')
+            self.assertFalse((Path(folder)/'精简版.mp4').exists())
 
     def test_same_shot(self):
         q=study()

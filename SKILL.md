@@ -1,6 +1,6 @@
 ---
 name: tennis-rally-review
-description: "Analyze a tennis video or open an upload page. Produce one interactive report with 精简版 / 专业版 tabs, synchronized ball and player tracking, 俯视 / 透视球路, bounce heatmaps, slow motion, and shot-by-shot feedback, conditional RPM estimates and an optional continuous MP4. Use for 网球复盘、球速、转速、落点、正反手、挥拍和比赛回合分析."
+description: "Analyze a tennis video or open an upload page. Produce one interactive report with 精简版 / 专业版 tabs, synchronized ball and player tracking, 俯视 / 透视球路, bounce heatmaps, slow motion, and shot-by-shot feedback, conditional RPM estimates and a separately downloadable compact MP4 for every completed review. Use for 网球复盘、球速、转速、落点、正反手、挥拍和比赛回合分析."
 ---
 
 # 网球复盘
@@ -23,7 +23,7 @@ python scripts/autodraft.py --check
 python scripts/autodraft.py "input.mp4" --out "review"
 ```
 
-**想要先打开界面上传**时，在用户电脑或用户可以访问的同一运行环境执行以下命令。保持进程运行供连续选片，向用户提供终端打印的完整回环链接。无桌面环境去掉 --open。若 Agent 运行在远程沙箱且用户无法访问回环地址，使用聊天上传的文件走上一条命令，返回生成的 HTML。
+**想要先打开界面上传**时，在用户电脑或用户可以访问的同一运行环境执行以下命令。保持进程运行供连续选片，向用户提供终端打印的完整回环链接。无桌面环境去掉 --open。若 Agent 运行在远程沙箱且用户无法访问回环地址，使用聊天上传的文件走上一条命令，返回生成的 HTML 和独立的精简版 MP4。
 
 ```sh
 python scripts/autodraft.py --out "reviews" --open
@@ -31,11 +31,9 @@ python scripts/autodraft.py --out "reviews" --open
 
 ## 交付标准
 
-- 交付「打开复盘.html」与「逐拍.csv」，切换版本时不重新上传、不重新计算。用户要样片、成片、精简版视频或完整交付时，另用以下命令生成精简版 MP4 和片尾图。将 review 替换为实际生成的报告目录。复杂选项见 [操作和数据格式](references/workflow.md)。
-
-```sh
-python scripts/movie.py "review" --out "精简版.mp4" --poster "逐拍球速.png"
-```
+- **每次都单独列出「下载精简版 MP4」的文件链接**，和「打开复盘.html」「逐拍.csv」一起交付。一次有多段视频时，每段各给一条对应的 MP4 链接。即使给了完整 ZIP，也要保留每条视频的直链。不同视频使用不同的输出目录。
+- 上述命令默认生成「精简版.mp4」和「逐拍球速.png」。先检查文件存在、可播放且与本段对应，再给链接。两种模式顶部均可下载精简版，手机窄屏显示「↓ MP4」。网页上传时允许先看复盘，导出进度在顶部显示，换视频后可从上传页的「本次复盘与下载」取回。用户明确只要网页时才用 `--report-only`。
+- 如果成片未生成，先检查中文字体、FFmpeg、磁盘空间与击球帧，解决后重试。确实无法导出时交付已有结果并说明原因，不能把原片作为精简版交付。详细操作见 [操作和数据格式](references/workflow.md)。
 
 - 精简版按一条视频编排。顶部依次放 A 跑速、球速、B 跑速。主画面同步跟球，右侧显示球路透视及跑位与落点，底部写比赛信息和逐拍字幕。回合后自动慢放、对比透视球路并总结逐拍速度。没有可用轨迹时只播能核实的部分。
 - 专业版保留同款透视、跑位与落点、俯视切换、侧视球路、正反手分色热力、拍头特写、逐帧慢放、动作建议、旋转倾向和转速栏。给出各组最快拍次、均速和有效数量。未检出时保留面板，不拼入示例数据。

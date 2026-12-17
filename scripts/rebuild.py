@@ -33,6 +33,7 @@ def main():
     p.add_argument('--corrections',type=Path)
     p.add_argument('--source',type=Path)
     p.add_argument('--tags',type=Path)
+    p.add_argument('--report-only',action='store_true',help='Skip the independent MP4 and speed poster')
     p.add_argument('--out',type=Path,required=True)
     opt=p.parse_args()
     load=lambda p:json.loads(p.read_text('utf-8-sig'))
@@ -64,6 +65,9 @@ def main():
         (out/'标注.json').write_text(encode(tags),encoding='utf8')
         if edits:(out/'校对记录.json').write_text(encode(edits),encoding='utf8')
         if (src/'review.json').is_file():shutil.copyfile(src/'review.json',out/'review.json')
+        if not opt.report_only:
+            from downloads import finish_cli
+            finish_cli(out/REPORT,movie)
     print(out/REPORT)
 if __name__=='__main__':main()
 

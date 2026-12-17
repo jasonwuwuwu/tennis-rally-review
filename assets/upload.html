@@ -12,16 +12,21 @@ p{color:var(--pale);margin-top:10px}#zone{position:relative;border:1px dashed #3
 details{text-align:left;color:var(--pale);font-size:14px;max-width:100%;padding-bottom:25px}details[open] summary{margin-bottom:12px}#fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}input{min-width:0;width:100%;border:1px solid var(--edge);border-radius:8px;padding:10px 12px;background:#0c202c;display:block;margin-top:4px}
 #progress{max-width:470px;margin:auto}#filename{overflow:hidden;text-overflow:ellipsis;color:white;white-space:nowrap;display:block;font-size:16px}progress{display:block;width:100%;accent-color:var(--lime);height:9px;margin:18px 0}#percent{color:var(--lime);font-weight:650}#status{font-size:14px}#error{color:#ffbc88}
 @media(max-width:600px){header{height:62px}header>small{display:none}header .modes{margin-left:auto}h1{font-size:19px}.brand svg{width:24px}.modes button{font-size:13px;padding:7px 10px}#zone{padding:24px 12px}p{font-size:13px}.foot{gap:7px;font-size:12px}}
+#recentList{max-height:216px;overflow:auto}#recentList>div{display:flex;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid var(--edge);padding:11px 3px}
+#recentList a{color:#e0eef4;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recentList a:hover{text-decoration:underline}#recentList a[download]{font-weight:600;color:var(--lime);flex:none}
+#recentList span{flex:none;max-width:57%;font-size:13px;color:#b1cada}
 </style></head>
 <body><main><header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(38 18 18)"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 4Q24 18 8 32M28 4Q12 18 28 32" stroke="#0b212b" stroke-width="2" fill="none"/></g></svg><h1>网球复盘</h1></div>
 <div class="modes" role="group" aria-label="打开结果时显示"><button id="lightButton" aria-pressed="true">精简版</button><button id="fullButton" aria-pressed="false">专业版</button></div><small>本机分析</small></header>
-<section><h2>选择一段网球视频</h2><p>精简版自动连播，随时切到专业版逐拍看。</p>
+<section><h2>选择一段网球视频</h2><p>精简版可单独下载为 MP4，专业版可逐拍回看。</p>
 <div id="zone"><svg class="illustration" viewBox="0 0 284 147" fill="none"><path d="M10 127 70 18H214L274 127Z" fill="#174255" stroke="#8eb7c8" stroke-width="1.6"/><path d="M44 127 88 18M240 127 196 18M79 40H205L227 95H57Z M142 40V95" stroke="#83aaba" stroke-width="1.6"/><path d="M38 58H246V70H38Z" fill="#091b2988"/><path d="M38 72V58H246V72" stroke="#e0f3fa" stroke-width="2"/><path d="M78 106Q114 -1 183 28" stroke="#d3ff51" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="106" r="4" fill="#d3ff51"/><circle cx="183" cy="28" r="10" stroke="#d3ff51" stroke-width="1.8"/><circle cx="183" cy="28" r="5.6" fill="#d3ff51"/></svg>
 <div id="picker"><button class="main" id="choose">选择视频</button><small>或将视频拖到这里 · 支持 MP4、MOV、WebM 等</small></div>
 <div hidden id="progress"><strong id="filename"></strong><progress max="100" value="1" id="bar"></progress><span id="percent"></span><p id="status" role="status"></p></div>
 <p hidden id="error" role="alert"></p><input type="file" id="video" accept="video/*,.mkv,.m4v,.avi" style="display:none"></div>
 <div class="foot" id="features"><span>同步球路</span><i></i><span>俯视与透视</span><i></i><span>落点热力</span><i></i><span>逐拍建议</span></div>
 <details><summary>比赛名称与球员信息（选填）</summary><div id="fields"><label>比赛名<input id="title" placeholder="例如 A 的复仇局" maxlength="40"></label><label>日期<input id="date" placeholder="例如 10/27" maxlength="20"></label><label>近端 A<input id="p0" placeholder="例如 小王" maxlength="20"></label><label>远端 B<input id="p1" placeholder="例如 小李" maxlength="20"></label></div></details>
+<details id="recent" hidden><summary>本次复盘与下载 <span id="recentCount"></span></summary><div id="recentList"></div></details>
 </section></main><script>
 const $=id=>document.getElementById(id);let simple=true,busy=false;
 function mode(choice){
@@ -30,6 +35,32 @@ function mode(choice){
  document.querySelectorAll('#features span').forEach((n,j)=>n.textContent=a[j])
 }
 mode(true);
+async function refreshRecent(){
+ try{
+  const res=await fetch('recent',{cache:'no-store'});
+  if(!res.ok)return;
+  const jobs=await res.json();
+  $('recent').hidden=!jobs.length;$('recentCount').textContent=' · '+jobs.length;
+  for(const job of jobs){
+   if(!/^[a-f0-9]{20}$/.test(job.id))continue;
+   let row=$('row-'+job.id);
+   if(!row){
+    row=document.createElement('div');row.id='row-'+job.id;
+    const link=document.createElement('a');link.href='review/'+job.id;
+    link.textContent=job.movieName.replace(/_精简版\.mp4$/,'');link.title='打开复盘 · '+link.textContent;
+    row.append(link,document.createElement('span'));$('recentList').append(row)
+   }
+   if(job.movieState==='ready'){
+    if(!row.lastChild.hasAttribute('download')){
+     const dl=document.createElement('a');dl.href='movie/'+job.id;dl.download=job.movieName;
+     dl.textContent='下载 MP4';dl.title=job.movieName;row.lastChild.replaceWith(dl)
+    }
+   }else row.lastChild.textContent=job.movieError||(job.movieState==='queued'?'等待导出':'生成中 '+(job.moviePercent||0)+'%')
+  }
+  if(jobs.some(j=>['queued','rendering'].includes(j.movieState)))setTimeout(refreshRecent,1800)
+ }catch(e){/* The upload control also reports connection errors. */}
+}
+refreshRecent();
 $('lightButton').onclick=()=>mode(true);$('fullButton').onclick=()=>mode(false);
 $('choose').onclick=()=>$('video').click();
 $('video').onchange=()=>analyze($('video').files[0]);

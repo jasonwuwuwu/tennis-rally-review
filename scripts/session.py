@@ -189,7 +189,7 @@ def frame_info(tags,corrections=None):
 
 def report(dest,session,video,embed=True):
     path=Path(video);layout=(ASSETS/'review.html').read_text('utf8')
-    js='\n'.join((ASSETS/n).read_text('utf8') for n in ('heat.js','court.js','display.js','stadium.js','broadcast.js','filmplayer.js','player.js'))
+    js='\n'.join((ASSETS/n).read_text('utf8') for n in ('heat.js','court.js','display.js','stadium.js','broadcast.js','filmplayer.js','download.js','player.js'))
     css='\n'.join((ASSETS/f).read_text('utf8') for f in ['review.css','cinema.css'])
     session={**session,'embedded':embed,'csv':table(session),'mime':{'.mov':'video/quicktime','.webm':'video/webm'}.get(path.suffix.lower(),'video/mp4')}
     layout=layout.replace('/*SESSION_STYLE*/',css).replace('// SESSION_JS',js)

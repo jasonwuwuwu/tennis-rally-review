@@ -3,7 +3,7 @@ import argparse,tempfile,base64,hashlib,html,json,os,sys,time,webbrowser,threadi
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
-REV='2.2.0'
+REV='2.3.0'
 APP=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'assets'/'网球复盘_离线工作台.html'
 REPORT='打开复盘.html'
 NAMES=[REPORT,'复盘数据.json','标注.json','review.json','逐拍.csv','结果摘要.txt']
@@ -176,6 +176,7 @@ def cli(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('video',type=Path,nargs='?');p.add_argument('--out',type=Path)
     p.add_argument('--corrections',type=Path,help='Optional reviewed shot anchors from this video')
+    p.add_argument('--report-only',action='store_true',help='Skip the independent MP4 and speed poster')
     p.add_argument('--editor',action='store_true',help='Also write the separate correction workspace')
     p.add_argument('--check',action='store_true',help='Check the runtime, the UI files, and both models')
     p.add_argument('--port',type=int,default=0,help='Loopback web uploader port when no video is specified')
@@ -195,6 +196,10 @@ def cli(argv=None):
         if sys.stdout and k!=getattr(show,'v',None):
             print(f'{k}% {msg}',flush=True);show.v=k
     target=run(a.video,a.out,progress=show,defaults={k:getattr(a,k) for k in ('title','date','p0','p1') if getattr(a,k)},lefties=[int(k=='B') for k in a.left],fresh=a.fresh,lite=a.lite,no_pose=a.no_pose,no_audio=a.no_audio,fast=a.fast,corrections=a.corrections,editor=a.editor)
+    if not a.report_only:
+        from downloads import finish_cli
+        if sys.stdout:print('已生成复盘页，正在准备独立视频。',flush=True)
+        finish_cli(target,a.video)
     if sys.stdout:print(target)
     if a.open:webbrowser.open(target.as_uri())
     return target

@@ -32,7 +32,7 @@ def scene_data(s,source):
         ball=ball,ball_xyz=[[int(t),*q] for t,q in fm['xyz'].items()],pose=poses[0],pose_far=poses[1],cuts=s['cuts'],interp=interp,
         pace_summary=True,pace_headline=fm['headline'],replays=fm['clips'],perspective_replay=fm['compare'],players_uv=fm['positions'],broadcast=fm)
 
-def export(data,source,out,poster=None):
+def export(data,source,out,poster=None,progress=None):
     from render import render
     out=Path(out).resolve();source=Path(source).resolve()
     if out.exists() or (poster and Path(poster).exists()):raise FileExistsError('请使用新的文件名，保留已有结果。')
@@ -43,7 +43,7 @@ def export(data,source,out,poster=None):
         work=Path(tmp)/'film.json'
         work.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'),allow_nan=False),encoding='utf8')
         tmpfile=Path(tmp)/'film.mp4'
-        render(source,work,tmpfile,poster)
+        render(source,work,tmpfile,poster,progress=progress)
         tmpfile.replace(out)
     return out
 

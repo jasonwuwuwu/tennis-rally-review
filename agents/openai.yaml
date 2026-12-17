@@ -1,4 +1,4 @@
 interface:
   display_name: "网球复盘"
   short_description: "上传网球视频，同页自动连播与逐拍分析，查看透视球路、跑速、转速估计和落点热力"
-  default_prompt: "用 $tennis-rally-review 分析我上传的网球视频，生成顶部可切换精简版与专业版的同一页面。精简版自动连播到总结，专业版保留透视、俯视、侧视、转速依据和逐拍建议。另附精简版 MP4 与逐拍 CSV。"
+  default_prompt: "用 $tennis-rally-review 分析我上传的网球视频，生成顶部可切换精简版与专业版的同一页面。精简版自动连播到总结，专业版保留透视、俯视、侧视、转速依据和逐拍建议。每段都给独立的精简版 MP4 下载链接，另附逐拍 CSV。"

@@ -131,7 +131,7 @@ function setup(){
  $('progress').oninput=e=>seek(+e.target.value);
  for(const el of document.querySelectorAll('[data-rate]'))el.onclick=()=>{speed=+el.dataset.rate;v.playbackRate=speed;for(const u of document.querySelectorAll('[data-rate]'))u.setAttribute('aria-pressed',u===el)};
  document.onkeydown=e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input:not([type=range]),textarea,select')||!ready)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input:not([type=range]),textarea,select,#movieLink')||!ready)return;
   if(byKind()){
    if(e.code==='Space'){e.preventDefault();if(!e.repeat)flipFilm()}
    return
@@ -143,6 +143,7 @@ function setup(){
    const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\uFEFF',S.csv],{type:'text/csv;charset=utf-8'}));
    a.href=url;a.download=(S.title||'网球复盘')+'_逐拍数据与建议.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)
  };
+ setupMovieDownload();
  if(location.protocol==='http:'||location.protocol==='https:'){
    let u=new URL(location.href);
    if(/\/review\/[0-9a-f]+$/.test(u.pathname)){

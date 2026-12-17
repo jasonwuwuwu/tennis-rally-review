@@ -12,9 +12,13 @@ def check():
         model=model_path(name)
         print('OK',model.name,len(read_model(model).getLayerNames()),'layers')
     print('FFmpeg',ff.get_ffmpeg_version())
-    for name in ['upload.html','review.html','review.css','player.js','display.js','heat.js','court.js','stadium.js','broadcast.js','filmplayer.js','cinema.css']:
+    for name in ['upload.html','review.html','review.css','player.js','display.js','heat.js','court.js','stadium.js','broadcast.js','filmplayer.js','download.js','cinema.css']:
         assert (session.ASSETS/name).stat().st_size>200,name
-    print('OK  compact + professional  /  top view + perspective  /  uploader')
+    from render import font
+    try:font(20,0)
+    except (RuntimeError,OSError):print('MP4: install a Chinese font or set RALLY_FONT to a CJK font file.')
+    else:print('OK  MP4 export  /  Chinese font')
+    print('OK  compact + professional  /  top view + perspective  /  uploader  /  downloads')
 def convert_video(src,out,n,f,cancel=None):
     import cv2 as cv,imageio_ffmpeg as ff
     exe=ff.get_ffmpeg_exe()

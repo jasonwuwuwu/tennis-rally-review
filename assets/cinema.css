@@ -1,0 +1,46 @@
+/* Only one continuous film and a slim, persistent mode switch in compact mode. */
+#cinema,#filmToggle,#maxFilm{display:none}
+html:has(body.simple){scrollbar-gutter:auto;background:#050f17}
+body.simple{margin:0;background:#050f17;color:#eef7fa}
+body.simple main{width:min(100%,calc((100svh - 51px)*1.77967));max-width:none;margin-inline:auto;padding:0}
+body.simple main>:not(header,#cinema){display:none!important}
+body.simple header{display:flex!important;height:50px;min-height:0;gap:12px;align-items:center;margin:0;padding:0 10px;background:#050f17;justify-content:flex-start}
+body.simple header .identity{display:flex;align-items:center;gap:8px}body.simple header .icon{width:23px;height:23px}
+body.simple header h1{font-size:17px}body.simple header .viewMode{margin:0 auto 0 0;padding:2px;gap:2px}
+body.simple .viewMode [aria-pressed=true]{color:#dcff82;background:#203b43}
+body.simple .switches label:not(:last-child),body.simple #series,body.simple #download{display:none!important}
+body.simple header .switches{display:flex;gap:0}body.simple .switches label{font-size:13px}
+body.simple .switches input:checked{background:#d4fa70}
+body.simple #filmToggle,body.simple #maxFilm{display:inline-flex;height:30px;font-size:13px;line-height:1;padding:0 6px;color:#daeafa}
+body.simple .actions{gap:5px}body.simple #uploadAnother{font-size:13px;padding:0 10px;height:30px}
+body.simple #filmToggle svg{fill:currentColor;stroke:none;width:15px;height:15px}
+body.simple #maxFilm svg{height:17px;width:17px;stroke:currentColor}
+body.simple #filmToggle:hover,body.simple #maxFilm:hover{background:#193343;color:#fff}
+body.simple #cinema{display:grid;place-items:center;position:relative;width:100%;aspect-ratio:1680/944;background:#081520;isolation:isolate}
+body.simple #broadcast{width:100%;height:auto;display:block;cursor:pointer;outline-offset:-3px;touch-action:manipulation}
+#filmBanner{position:absolute;pointer-events:none;left:2%;bottom:16%;font-size:clamp(11px,1.15vw,16px);color:white;background:#071822dd;backdrop-filter:blur(4px);border-radius:6px;padding:7px 12px}
+#cinema:fullscreen{background:#000;width:100vw!important;height:100vh!important;display:flex!important;align-items:center;justify-content:center}
+#cinema:fullscreen #broadcast{width:100%;height:100%;object-fit:contain;max-width:100vw;max-height:100vh}
+#parallel{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.37fr);gap:5px;flex:1 1 0;min-height:0;overflow:hidden}
+#parallel canvas{width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:contain}
+#proPitch{background:linear-gradient(#0a1b29,#102d3a);border-radius:4px}
+#proRun{background:#102531;border-top:1px solid #2b4654}
+@media(max-width:720px){
+ body.simple header{gap:6px;height:44px;padding:0 6px}body.simple header .identity h1{font-size:0;display:none}
+ body.simple header .identity{gap:0}body.simple .actions{gap:2px}body.simple #uploadAnother{font-size:11px;padding:0 5px}
+ body.simple .switches label{font-size:11px;gap:3px}body.simple header .viewMode button{padding:0 6px}
+ body.simple #filmToggle span{display:none}body.simple #filmToggle,body.simple #maxFilm{padding:0 4px}
+}
+@media(max-width:430px){body.simple header .identity{display:none}body.simple header{gap:3px;padding:0 4px}body.simple .actions{gap:1px}}
+@media(max-width:358px){
+ body.simple header .viewMode button{font-size:11px!important;padding:0 4px!important}
+ body.simple header .switches input{width:23px;height:14px}
+ body.simple .actions:has(#uploadAnother:not([hidden])) #maxFilm{display:none}
+}
+@media(max-height:460px) and (orientation:landscape){
+ body.simple main{width:min(100%,calc((100svh - 40px)*1.77967))}
+ body.simple header{height:39px;gap:6px;padding-inline:4px}
+ body.simple header .identity h1{font-size:0;display:none}
+ body.simple header .viewMode button{height:25px}
+}
+

@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'self';base-uri 'none';form-action 'none'"><title>网球复盘 · 选择视频</title>
+<style>
+*{box-sizing:border-box}body{color:#eff6f9;background:radial-gradient(ellipse at 50% 10%,#0d2838,#06121b 77%);min-height:100svh;margin:0;font:15px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;--lime:#d3ff51;--edge:#274150;--pale:#aac1ce}main{width:min(1100px,93vw);margin:auto}
+header,.brand,.modes,.foot,.chips,.name{display:flex;align-items:center;gap:12px}header{height:80px;border-bottom:1px solid #243948}h1,h2,p{margin:0}h1{font-size:23px}.brand svg{width:31px;color:var(--lime)}.brand{gap:8px}
+.modes{gap:3px;background:#102330;border-radius:11px;padding:3px;border:1px solid var(--edge)}
+button,input{font:inherit;color:inherit}button,summary{cursor:pointer}button{padding:8px 14px;border:none;color:#aec5d2;background:none;font-size:14px;border-radius:8px;font-weight:600}button[aria-pressed=true]{color:#fff;background:#2b4353}
+header>small{margin-left:auto;color:var(--pale)}header>small:before{display:inline-block;content:'';border-radius:50%;width:7px;height:7px;background:var(--lime);margin:0 8px 2px 0}
+section{max-width:730px;margin:clamp(22px,9vh,105px) auto 0;text-align:center}h2{font-size:clamp(25px,4vw,39px);font-weight:700;letter-spacing:.025em}
+p{color:var(--pale);margin-top:10px}#zone{position:relative;border:1px dashed #3e6577;border-radius:20px;padding:30px 20px;margin-top:28px;background:linear-gradient(145deg,#102b3a,#0c1e2a);transition:border-color .2s}
+#zone.drag{border-color:var(--lime);background:#193737}.illustration{width:min(230px,54%);display:block;margin:0 auto 17px}.main{color:#14240a;background:var(--lime);font-weight:700;font-size:16px;padding:11px 28px}.main:hover{background:#e2ff89}
+#zone small,.foot{font-size:13px;color:#98b0be}#zone small{display:block;margin:12px 0 0}.foot{justify-content:center;margin:20px 0;flex-wrap:wrap}.foot span{color:#c4d9e2}.foot i{width:3px;height:3px;background:#7294a9;border-radius:50%}
+details{text-align:left;color:var(--pale);font-size:14px;max-width:100%;padding-bottom:25px}details[open] summary{margin-bottom:12px}#fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}input{min-width:0;width:100%;border:1px solid var(--edge);border-radius:8px;padding:10px 12px;background:#0c202c;display:block;margin-top:4px}
+#progress{max-width:470px;margin:auto}#filename{overflow:hidden;text-overflow:ellipsis;color:white;white-space:nowrap;display:block;font-size:16px}progress{display:block;width:100%;accent-color:var(--lime);height:9px;margin:18px 0}#percent{color:var(--lime);font-weight:650}#status{font-size:14px}#error{color:#ffbc88}
+@media(max-width:600px){header{height:62px}header>small{display:none}header .modes{margin-left:auto}h1{font-size:19px}.brand svg{width:24px}.modes button{font-size:13px;padding:7px 10px}#zone{padding:24px 12px}p{font-size:13px}.foot{gap:7px;font-size:12px}}
+</style></head>
+<body><main><header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(38 18 18)"><circle cx="18" cy="18" r="17" fill="currentColor"/><path d="M8 4Q24 18 8 32M28 4Q12 18 28 32" stroke="#0b212b" stroke-width="2" fill="none"/></g></svg><h1>网球复盘</h1></div>
+<div class="modes" role="group" aria-label="打开结果时显示"><button id="lightButton" aria-pressed="true">精简版</button><button id="fullButton" aria-pressed="false">专业版</button></div><small>本机分析</small></header>
+<section><h2>选择一段网球视频</h2><p>精简版自动连播，随时切到专业版逐拍看。</p>
+<div id="zone"><svg class="illustration" viewBox="0 0 284 147" fill="none"><path d="M10 127 70 18H214L274 127Z" fill="#174255" stroke="#8eb7c8" stroke-width="1.6"/><path d="M44 127 88 18M240 127 196 18M79 40H205L227 95H57Z M142 40V95" stroke="#83aaba" stroke-width="1.6"/><path d="M38 58H246V70H38Z" fill="#091b2988"/><path d="M38 72V58H246V72" stroke="#e0f3fa" stroke-width="2"/><path d="M78 106Q114 -1 183 28" stroke="#d3ff51" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="106" r="4" fill="#d3ff51"/><circle cx="183" cy="28" r="10" stroke="#d3ff51" stroke-width="1.8"/><circle cx="183" cy="28" r="5.6" fill="#d3ff51"/></svg>
+<div id="picker"><button class="main" id="choose">选择视频</button><small>或将视频拖到这里 · 支持 MP4、MOV、WebM 等</small></div>
+<div hidden id="progress"><strong id="filename"></strong><progress max="100" value="1" id="bar"></progress><span id="percent"></span><p id="status" role="status"></p></div>
+<p hidden id="error" role="alert"></p><input type="file" id="video" accept="video/*,.mkv,.m4v,.avi" style="display:none"></div>
+<div class="foot" id="features"><span>同步球路</span><i></i><span>俯视与透视</span><i></i><span>落点热力</span><i></i><span>逐拍建议</span></div>
+<details><summary>比赛名称与球员信息（选填）</summary><div id="fields"><label>比赛名<input id="title" placeholder="例如 A 的复仇局" maxlength="40"></label><label>日期<input id="date" placeholder="例如 10/27" maxlength="20"></label><label>近端 A<input id="p0" placeholder="例如 小王" maxlength="20"></label><label>远端 B<input id="p1" placeholder="例如 小李" maxlength="20"></label></div></details>
+</section></main><script>
+const $=id=>document.getElementById(id);let simple=true,busy=false;
+function mode(choice){
+ simple=choice;$('lightButton').setAttribute('aria-pressed',simple);$('fullButton').setAttribute('aria-pressed',!simple);
+ const a=simple?['自动连播','球路透视','跑位与落点','逐拍球速总结']:['同步球路','俯视与透视','落点热力','逐拍建议'];
+ document.querySelectorAll('#features span').forEach((n,j)=>n.textContent=a[j])
+}
+mode(true);
+$('lightButton').onclick=()=>mode(true);$('fullButton').onclick=()=>mode(false);
+$('choose').onclick=()=>$('video').click();
+$('video').onchange=()=>analyze($('video').files[0]);
+for(let type of ['dragenter','dragover','dragleave','drop'])document.addEventListener(type,e=>{
+ e.preventDefault();$('zone').classList.toggle('drag',type==='dragover'||type==='dragenter');if(type==='drop')analyze(e.dataTransfer.files[0])
+});
+async function analyze(file){
+ if(!file||busy)return;
+ busy=true;$('picker').hidden=true;$('progress').hidden=false;$('filename').textContent=file.name;$('error').hidden=true;
+ $('status').textContent='正在读取视频…';$('bar').value=0;$('percent').textContent='';
+ const data={};for(let k of ['title','date','p0','p1'])data[k]=$(k).value.trim();
+ try{
+  const req=await fetch('analyze',{method:'POST',body:file,headers:{'X-Tennis-Upload':'video','X-Filename':encodeURIComponent(file.name),'X-Match':encodeURIComponent(JSON.stringify(data))}});
+  let job=await req.json();if(!req.ok)throw Error(job.error);
+  while(!job.done){
+   await new Promise(r=>setTimeout(r,480));
+   const result=await fetch('status/'+job.id,{cache:'no-store'});job=await result.json();
+   if(job.error)throw Error(job.error);
+   $('percent').textContent=job.percent+'%';$('bar').value=job.percent;$('status').textContent=job.message
+  }
+  location.assign('review/'+job.id+(simple?'#simple':'#pro'))
+ }catch(err){
+  $('error').textContent=err.message==='Failed to fetch'?'连接已断开，请重新打开视频选择页。':err.message;
+  $('error').hidden=false;$('progress').hidden=true;$('picker').hidden=false;busy=false;$('video').value=''
+ }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script></body></html>
